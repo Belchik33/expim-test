@@ -1,0 +1,38 @@
+details {
+  margin-top: 1rem;
+  border-top: 0.0625rem solid var(--line);
+}
+
+summary {
+  display: grid;
+  grid-template-columns: auto repeat(4, 1fr);
+  gap: 1rem;
+  padding-top: 1rem;
+  cursor: pointer;
+}
+
+summary::before {
+  content: '＋';
+  color: var(--accent);
+}
+
+details[open] summary::before {
+  content: '−';
+}
+
+.ledger__detail {
+  line-height: 1.9;
+  background: var(--canvas);
+  padding: 1rem;
+  margin-top: 1rem;
+}
+
+@media (width <= 48rem) {
+  summary {
+    grid-template-columns: 1fr 1fr;
+  }
+
+  summary::before {
+    display: none;
+  }
+}

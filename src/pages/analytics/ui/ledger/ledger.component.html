@@ -1,0 +1,62 @@
+<section class="card">
+  <div class="heading">
+    <h2>Операции</h2>
+    <div class="tabs">
+      <button [attr.aria-pressed]="!$receipts()" (click)="$receipts.set(false)">Продажи</button>
+      <button [attr.aria-pressed]="$receipts()" (click)="$receipts.set(true)">Поступления</button>
+    </div>
+  </div>
+  @if ($receipts()) {
+    <div class="scroll">
+      <table>
+        <thead>
+          <tr>
+            <th>Дата</th>
+            <th>Товар</th>
+            <th>Шт.</th>
+            <th>Цена</th>
+            <th>Сумма</th>
+          </tr>
+        </thead>
+        <tbody>
+          @for (row of data().receipts; track row) {
+            <tr>
+              <td>{{ row.date | date: 'dd.MM.yyyy' }}</td>
+              <td>{{ row.product }}</td>
+              <td>{{ row.quantity }}</td>
+              <td>{{ row.price | money }}</td>
+              <td>{{ row.price * row.quantity | money }}</td>
+            </tr>
+          } @empty {
+            <tr><td colspan="5">Нет поступлений за период</td></tr>
+          }
+        </tbody>
+      </table>
+    </div>
+  } @else {
+    <small>Откройте продажу, чтобы проверить расчёт прибыли и партии FIFO.</small>
+    @for (row of data().sales; track row.source) {
+      <details>
+        <summary>
+          <span>{{ row.date | date: 'dd.MM.yyyy' }} · {{ row.market }}</span>
+          <b>{{ row.product }} × {{ row.quantity }}</b>
+          <span>Выручка {{ row.revenue | money }}</span>
+          <b [class.loss]="row.profit < 0">Прибыль {{ row.profit | money }}</b>
+        </summary>
+        <div class="ledger__detail">
+          Выручка · {{ row.quantity }} × {{ row.price | money }} = {{ row.revenue | money }}
+          @for (part of row.parts; track $index) {
+            <div>
+              FIFO от {{ part.date | date: 'dd.MM.yyyy' }} · {{ part.quantity }} × {{ part.price | money }} =
+              {{ part.quantity * part.price | money }}
+            </div>
+          }
+          <div>Комиссия {{ row.commission | money }} · Логистика {{ row.delivery | money }} · Реклама {{ row.ads | money }}</div>
+          <b>Прибыль · {{ row.revenue | money }} − {{ row.cost | money }} − {{ row.expenses | money }} = {{ row.profit | money }}</b>
+        </div>
+      </details>
+    } @empty {
+      <p>Нет продаж по выбранным фильтрам</p>
+    }
+  }
+</section>

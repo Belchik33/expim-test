@@ -1,0 +1,62 @@
+@let result = data();
+@let total = result.total;
+<section class="metrics">
+  <div class="card metrics__main">
+    <span>Прибыль</span>
+    <strong>{{ total.profit | money }}</strong>
+    <small>Маржа {{ total | margin }}</small>
+  </div>
+  <div class="card">
+    <span>Выручка</span>
+    <strong>{{ total.revenue | money }}</strong>
+    <small>Продаж · {{ result.sales.length }}</small>
+  </div>
+  <div class="card">
+    <span>Себестоимость</span>
+    <strong>{{ total.cost | money }}</strong>
+    <small>По методу FIFO</small>
+  </div>
+  <div class="card">
+    <span>Расходы</span>
+    <strong>{{ total.expenses | money }}</strong>
+    <small>На маркетплейсах</small>
+  </div>
+  <div class="card">
+    <span>В остатках</span>
+    <strong>{{ result.value | money }}</strong>
+    <small>На конец периода</small>
+  </div>
+</section>
+<section class="overview__charts">
+  <div class="card">
+    <h2>Прибыль по товарам</h2>
+    @for (row of result.products; track row.name) {
+      <div class="overview__row">
+        <span>{{ row.name }}</span>
+        <b [class.loss]="row.profit < 0">{{ row.profit | money }}</b>
+      </div>
+      <meter [class.negative]="row.profit < 0" min="0" [max]="$maximum()" [value]="abs(row.profit)" [attr.aria-label]="row.name"></meter>
+    } @empty {
+      <p>Нет продаж за период</p>
+    }
+  </div>
+  <div class="card">
+    <h2>Структура расходов</h2>
+    <div class="overview__bar">
+      @for (value of [total.commission, total.delivery, total.ads]; track $index) {
+        <i [style.flex-grow]="value"></i>
+      }
+    </div>
+    <section>
+      @for (label of ['Комиссия', 'Логистика', 'Реклама']; track label) {
+        <div class="overview__row">
+          <span>
+            <i></i>
+            {{ label }}
+          </span>
+          <b>{{ [total.commission, total.delivery, total.ads][$index] | money }}</b>
+        </div>
+      }
+    </section>
+  </div>
+</section>

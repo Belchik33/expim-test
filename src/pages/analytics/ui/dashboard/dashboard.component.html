@@ -1,0 +1,102 @@
+<header>
+  <div class="dashboard__brand">
+    <i class="pi pi-chart-bar"></i>
+    EXPIM
+    <small>Управленческий учёт</small>
+    <button class="dashboard__restore" [disabled]="store.$loading()" (click)="$dialog.set('reset')">
+      <i aria-hidden="true" class="pi pi-refresh"></i>
+      Восстановить пример
+    </button>
+  </div>
+</header>
+<main>
+  <div class="heading">
+    <h1>Финансовый обзор</h1>
+    <div class="dashboard__actions">
+      <button class="secondary" [disabled]="!store.$ready()" (click)="$dialog.set('receipt')">+ Поступление</button>
+      <button pButton [disabled]="!store.$ready()" (click)="$dialog.set('sale')">+ Продажа</button>
+    </div>
+  </div>
+  @if (store.$loading()) {
+    <p role="status">
+      <i class="pi pi-spin pi-spinner"></i>
+      Загрузка данных…
+    </p>
+  }
+  @if (store.$error() && !$dialog()) {
+    <p class="loss" role="alert">{{ store.$error() }}</p>
+  }
+  @if (store.$ready()) {
+    <section class="dashboard__filters" [formGroup]="filters">
+      <label>
+        С даты
+        <input
+          min="1000-01-01"
+          max="9999-12-31"
+          type="date"
+          #fromDate
+          (input)="checkDate('from', fromDate)"
+          (blur)="checkDate('from', fromDate)"
+          formControlName="from"
+        />
+      </label>
+      <label>
+        По дату
+        <input
+          min="1000-01-01"
+          max="9999-12-31"
+          type="date"
+          #toDate
+          (input)="checkDate('to', toDate)"
+          (blur)="checkDate('to', toDate)"
+          formControlName="to"
+        />
+      </label>
+      <label>
+        Площадка
+        <select formControlName="market">
+          <option value="">Все площадки</option>
+          <option>Ozon</option>
+          <option>WB</option>
+        </select>
+      </label>
+      <button class="dashboard__restore" (click)="resetFilters()">Сбросить</button>
+      <small>Поступления и остатки общие для всех площадок</small>
+    </section>
+    @if ($invalid()) {
+      <p role="alert" class="loss">Введите даты полностью в диапазоне 1000–9999 годов. Начало периода должно быть не позже окончания.</p>
+    } @else {
+      <app-overview [data]="$summary()" />
+      <app-breakdown [data]="$summary()" />
+      <app-ledger [data]="$summary()" />
+    }
+  }
+</main>
+@defer (when $dialog()) {
+  <p-dialog
+    [visible]="!!$dialog()"
+    (visibleChange)="!$event && close()"
+    [modal]="true"
+    [draggable]="false"
+    [resizable]="false"
+    [style]="{ width: '32rem', maxWidth: '95vw' }"
+    [header]="$dialog() === 'reset' ? 'Восстановить пример?' : $dialog() === 'sale' ? 'Новая продажа' : 'Новое поступление'"
+  >
+    @if ($dialog() === 'reset') {
+      <p>Добавленные операции будут удалены из этого браузера.</p>
+      <div class="dashboard__actions">
+        <button class="secondary" (click)="close()">Отмена</button>
+        <button pButton (click)="save()">Восстановить</button>
+      </div>
+    } @else if ($dialog()) {
+      <app-editor [sale]="$dialog() === 'sale'" [products]="store.$products()" (save)="save($event)" (dismiss)="close()" />
+    }
+    @if (store.$error()) {
+      <p role="alert" class="loss">{{ store.$error() }}</p>
+    }
+  </p-dialog>
+} @loading {
+  <p role="status">Открываем форму…</p>
+} @error {
+  <p role="alert">Не удалось открыть форму. Обновите страницу.</p>
+}

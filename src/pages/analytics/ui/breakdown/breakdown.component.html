@@ -1,0 +1,73 @@
+<section class="card">
+  <div class="heading">
+    <h2>Показатели</h2>
+    <div class="tabs">
+      @for (label of ['По товарам', 'По площадкам', 'Остатки']; track label) {
+        <button [attr.aria-pressed]="$tab() === $index" (click)="$tab.set($index)">{{ label }}</button>
+      }
+    </div>
+  </div>
+  <div class="scroll">
+    <table>
+      @if ($tab() === 2) {
+        <thead>
+          <tr>
+            <th>Товар</th>
+            <th>Остаток, шт.</th>
+            <th>Стоимость</th>
+          </tr>
+        </thead>
+        <tbody>
+          @for (row of data().stock; track row.name) {
+            <tr>
+              <td>
+                @if (row.lots.length) {
+                  <details>
+                    <summary>{{ row.name }}</summary>
+                    @for (lot of row.lots; track $index) {
+                      <div>
+                        {{ lot.date | date: 'dd.MM.yyyy' }} · {{ lot.quantity }} × {{ lot.price | money }} =
+                        {{ lot.quantity * lot.price | money }}
+                      </div>
+                    }
+                  </details>
+                } @else {
+                  {{ row.name }}
+                }
+              </td>
+              <td>{{ row.quantity }}</td>
+              <td>{{ row.value | money }}</td>
+            </tr>
+          } @empty {
+            <tr><td colspan="3">Нет поступлений на выбранную дату</td></tr>
+          }
+        </tbody>
+      } @else {
+        <thead>
+          <tr>
+            <th>{{ $tab() ? 'Площадка' : 'Товар' }}</th>
+            <th>Выручка</th>
+            <th>FIFO</th>
+            <th>Расходы</th>
+            <th>Прибыль</th>
+            <th>Маржа</th>
+          </tr>
+        </thead>
+        <tbody>
+          @for (row of $tab() ? data().markets : data().products; track row.name) {
+            <tr>
+              <td>{{ row.name }}</td>
+              <td>{{ row.revenue | money }}</td>
+              <td>{{ row.cost | money }}</td>
+              <td>{{ row.expenses | money }}</td>
+              <td [class.loss]="row.profit < 0">{{ row.profit | money }}</td>
+              <td>{{ row | margin }}</td>
+            </tr>
+          } @empty {
+            <tr><td colspan="6">Нет продаж по выбранным фильтрам</td></tr>
+          }
+        </tbody>
+      }
+    </table>
+  </div>
+</section>
